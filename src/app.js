@@ -210,12 +210,13 @@ function formPom(){const r=room(),wi=PRJ.act.wi,w=r.walls[wi],de=lang==='de',o=[
   const items=w.items.slice().sort((a,b)=>a.x-b.x),L=wallLen(r,wi);
   let el=`<div class="dgrid">${[{l:['Długość ściany (cm)','Wandlänge (cm)'],get:()=>Math.round(wallLen(r,wi)),set:v=>setWallLen(r,wi,v),min:20,max:5000,step:1,re:'all'},NUM(['Spód parapetu (cm)','Fensterbank-Unterkante (cm)'],w,'sill',30,140,.5,{re:'all'}),NUM(['Głębokość obudów (cm)','Tiefe der Verkleidung (cm)'],w,'depth',12,45,.5,{re:'all'}),NUM(['Wysokość grzejników (cm)','Heizkörperhöhe (cm)'],w,'rad',20,100,.5,{re:'all'}),NUM(['Grzejnik od podłogi (cm)','Heizkörper ab Boden (cm)'],w,'radB',0,40,.5,{re:'all'})].map(fld).join('')}${fld({l:['Ściana zewnętrzna?','Außenwand?'],o:[['auto','automatycznie z planu','automatisch aus dem Plan'],['ext','tak, zewnętrzna','ja, außen'],['int','nie, wewnętrzna','nein, innen']],get:()=>r.ext[wi],set:v=>{r.ext[wi]=v},re:'all'})}</div>`;
   el+=`<div class="ilist">`;
-  for(const it of items){const nm=it.t==='win'?(de?'Fenster':'Okno'):it.t==='door'?(de?'Tür':'Drzwi'):(de?'Verkleidung ':'Obudowa ')+(it.k||'');
+  for(const it of items){const nm=it.t==='win'?(de?'Fenster':'Okno'):it.t==='door'?(de?'Tür':'Drzwi'):it.t==='fire'?(de?'Kamin':'Kominek'):(de?'Verkleidung ':'Obudowa ')+(it.k||'');
     const F=[NUM(['Od lewego rogu (cm)','Vom linken Eck (cm)'],it,'x',0,L,1,{re:'all'}),NUM(['Szerokość (cm)','Breite (cm)'],it,'w',10,Math.max(10,L),1,{re:'all'})];
     if(it.t==='win')F.push(NUM(['Dół okna od podłogi (cm)','Brüstungshöhe (cm)'],it,'bot',0,400,1,{re:'all'}),NUM(['Góra okna od podłogi (cm)','Fenster oben (cm)'],it,'top',50,800,1,{re:'all'}));
-    if(it.t==='door')F.push(NUM(['Wysokość (cm)','Höhe (cm)'],it,'h',150,400,1,{re:'all'}));
+    if(it.t==='door')F.push(NUM(['Wysokość (cm)','Höhe (cm)'],it,'h',150,400,1,{re:'all'}),NUM(['Skrzydła (1 lub 2)','Flügel (1 oder 2)'],it,'lv',1,2,1,{re:'all'}));
+    if(it.t==='fire')F.push(NUM(['Wysokość korpusu (cm)','Höhe Korpus (cm)'],it,'h',60,200,1,{re:'all'}),NUM(['Głębokość (cm)','Tiefe (cm)'],it,'d',30,120,1,{re:'all'}));
     el+=`<div class="it it-${it.t}"><div class="ith"><b>${nm}</b><button type="button" class="del" data-del="${it.id}" aria-label="${de?'Löschen':'Usuń'}">✕</button></div><div class="dgrid">${F.map(fld).join('')}</div></div>`;}
-  el+=`</div><div class="addrow"><button type="button" class="btn sec" data-add="win">+ ${de?'Fenster':'Okno'}</button><button type="button" class="btn sec" data-add="door">+ ${de?'Tür':'Drzwi'}</button><button type="button" class="btn sec" data-add="cov">+ ${de?'Verkleidung':'Obudowa'}</button></div>
+  el+=`</div><div class="addrow"><button type="button" class="btn sec" data-add="win">+ ${de?'Fenster':'Okno'}</button><button type="button" class="btn sec" data-add="door">+ ${de?'Tür':'Drzwi'}</button><button type="button" class="btn sec" data-add="fire">+ ${de?'Kamin':'Kominek'}</button><button type="button" class="btn sec" data-add="cov">+ ${de?'Verkleidung':'Obudowa'}</button></div>
     <div class="addrow"><button type="button" class="btn sec" data-add="even">${de?'Fenster gleichmäßig verteilen':'Rozłóż okna równo'}</button><button type="button" class="btn sec" data-add="under">${de?'Verkleidungen unter die Fenster':'Obudowy pod oknami'}</button></div>`;
   // gaps between covers
   coverLetters(w);const cs=wallCovers(w);let gp='';
@@ -283,7 +284,7 @@ function onClick(e){const de=lang==='de',r=room(),w=r.walls[PRJ.act.wi],L=wallLe
   if(b.dataset.fdel){const id=b.dataset.fdel;if(PRJ.rooms.some(x=>x.floor===id)){alertMsg(de?'Auf dieser Etage sind noch Räume.':'Na tym piętrze są jeszcze pomieszczenia.');return;}PRJ.floors=PRJ.floors.filter(f=>f.id!==id);changed('all');return;}
   const a=b.dataset.add;if(!a)return;
   const free=(ww)=>{const its=w.items.filter(i=>i.t!=='win').sort((p,q)=>p.x-q.x);let x=10;for(const i of its){if(i.x-x>=ww)break;x=Math.max(x,i.x+i.w+10);}return Math.min(Math.max(0,L-ww),x);};
-  if(a==='win'||a==='door'||a==='cov')addItem(a);
+  if(a==='win'||a==='door'||a==='cov'||a==='fire')addItem(a);
   else if(a==='even')evenWindows(r,PRJ.act.wi);
   else if(a==='under')coversUnderWindows(r,PRJ.act.wi);
   else if(a==='floor'){const top=PRJ.floors[PRJ.floors.length-1];PRJ.floors.push({id:'f'+uid(),name:(de?'Etage ':'Piętro ')+PRJ.floors.length,h:top?top.h:320});}
@@ -293,7 +294,8 @@ function finishSketch(){const sk=MAP.sk;if(!sk||sk.pts.length<3){return;}const f
 function addItem(a){const r=room(),wi=PRJ.act.wi,w=r.walls[wi],L=wallLen(r,wi);
   const free=(ww)=>{const its=w.items.slice().sort((p,q)=>p.x-q.x);let x=Math.max(0,(L-ww)/2);const hit=v=>its.some(i=>v<i.x+i.w&&v+ww>i.x);if(!hit(x))return Math.round(x);x=10;for(const i of its){if(!hit(x))break;x=i.x+i.w+10;}return Math.round(Math.min(Math.max(0,L-ww),x));};
   let it=null;if(a==='win'){const ws=w.items.filter(i=>i.t==='win');it={t:'win',id:'w'+uid(),x:0,w:Math.min(120,L-20),bot:w.sill+4,top:Math.min(r.h-40,ws.length?ws[0].top:255)};it.x=free(it.w);}
-  else if(a==='door'){it={t:'door',id:'d'+uid(),x:0,w:Math.min(100,L-10),h:Math.min(r.h-20,230)};it.x=free(it.w);}
+  else if(a==='door'){it={t:'door',id:'d'+uid(),x:0,w:Math.min(140,L-10),h:Math.min(r.h-20,240),lv:2};if(it.w<110)it.lv=1;it.x=free(it.w);}
+  else if(a==='fire'){it={t:'fire',id:'f'+uid(),x:0,w:Math.min(110,L-10),h:115,d:65};it.x=Math.max(0,Math.round(L-it.w));if(w.items.some(i=>i.x<it.x+it.w&&i.x+i.w>it.x))it.x=free(it.w);}
   else if(a==='cov'){it={t:'cov',id:'c'+uid(),x:0,w:Math.min(120,L-10),rad:RAD_DEF(),gap:GAP_DEF()};const win=w.items.filter(i=>i.t==='win').find(v=>!w.items.some(c=>c.t==='cov'&&c.x<v.x+v.w&&c.x+c.w>v.x));if(win){it.w=Math.round(win.w+20);it.x=Math.max(0,Math.round(win.x-10));}else it.x=free(it.w);}
   if(it){w.items.push(it);PRJ.act.item=it.id;}}
 function alertMsg(t){const s=$('dwarn');if(s)s.textContent=t;}
@@ -370,7 +372,7 @@ function ctxUI(){const c=$('ctx'),de=lang==='de',r=room(),B=(l,pr,attr)=>`<butto
       `<p class="hint">${de?'Tippe die Ecken des Raumes nacheinander an – sie verbinden sich automatisch. Oder gib die Wandlänge ein und wähle die Richtung. Tippe auf den ersten Punkt, um den Raum zu schließen.':'Stukaj kolejne narożniki pokoju – połączą się same. Albo wpisz długość ściany i wybierz kierunek strzałką. Stuknij pierwszy punkt, aby zamknąć pokój.'} ${sk.pts.length?(de?'Punkte: ':'Punkty: ')+sk.pts.length:''}</p>`;}
   else if(view==='mapa'){const fid=MAP.floor||r.floor,w=r.walls[PRJ.act.wi];h=`<div class="cg">${PRJ.floors.map(f=>B(esc(f.name),f.id===fid,`data-mf="${f.id}"`)).join('')}${B('+ '+(de?'Etage':'Piętro'),0,'data-ma="floor"')}</div><div class="cg">${B('✏ '+(de?'Raum skizzieren':'Szkicuj pokój'),0,'data-ma="sketch"')}${B('+ '+(de?'Rechteck':'Prostokąt'),0,'data-ma="room"')}</div>`;
     if(r.floor===fid&&w){h+=`<div class="cg"><span class="cl"><b>${esc(r.name)}</b> · ${de?'Wand':'Ściana'} ${PRJ.act.wi+1}</span><input class="cin" id="wlen" type="number" inputmode="decimal" min="20" max="5000" value="${Math.round(wallLen(r,PRJ.act.wi))}"><span class="cl">cm</span></div>`+
-      `<div class="cg">${B('+ '+(de?'Fenster':'Okno'),0,'data-ai="win"')}${B('+ '+(de?'Tür':'Drzwi'),0,'data-ai="door"')}${B('+ '+(de?'Verkleidung':'Obudowa'),0,'data-ai="cov"')}${PRJ.act.item?B(de?'Element löschen':'Usuń element',0,'data-ai="del"'):''}${B(P.delR===r.id?(de?'Wirklich löschen?':'Na pewno usunąć?'):(de?'Raum löschen':'Usuń pokój'),P.delR===r.id,'data-ai="room"')}</div>`;}
+      `<div class="cg">${B('+ '+(de?'Fenster':'Okno'),0,'data-ai="win"')}${B('+ '+(de?'Tür':'Drzwi'),0,'data-ai="door"')}${B('+ '+(de?'Kamin':'Kominek'),0,'data-ai="fire"')}${B('+ '+(de?'Verkleidung':'Obudowa'),0,'data-ai="cov"')}${PRJ.act.item?B(de?'Element löschen':'Usuń element',0,'data-ai="del"'):''}${B(P.delR===r.id?(de?'Wirklich löschen?':'Na pewno usunąć?'):(de?'Raum löschen':'Usuń pokój'),P.delR===r.id,'data-ai="room"')}</div>`;}
     h+=`<p class="hint">${de?'Wand antippen, Fenster / Tür / Verkleidung hinzufügen und mit dem Finger entlang der Wand schieben. Raum ziehen zum Verschieben, zweimal tippen zum Öffnen.':'Stuknij ścianę, dodaj okno, drzwi albo obudowę i przesuń je palcem wzdłuż ściany. Przeciągnij pokój, aby go przesunąć; stuknij 2×, aby wejść.'}</p>`;}
   else if(view==='kaseton'){if(!CUR.gaps.length)h=`<p class="hint">${de?'An dieser Wand gibt es keinen Abschnitt zwischen zwei Verkleidungen.':'Na tej ścianie nie ma odcinka między dwiema obudowami.'}</p>`;else{const gi=Math.min(+P.kas||0,CUR.gaps.length-1),G=CUR.gaps[gi],g=G.g,th=+g.th||1.8;
     h=`<div class="cg"><span class="cl">${de?'Abschnitt':'Odcinek'}</span>${CUR.gaps.map((x,i)=>B(x.a+'–'+x.b,i===gi,`data-kg="${i}"`)).join('')}</div>`+
