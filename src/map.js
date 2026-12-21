@@ -20,6 +20,7 @@ function svgMap(keepVb){const fid=MAP.floor||room().floor,rs=PRJ.rooms.filter(r=
       for(const it of w.items){const [px,py]=planPt(r,i,it.x),[qx,qy]=planPt(r,i,it.x+it.w),di=sk?'':`data-item="${r.id}|${i}|${it.id}"`,hl=sel&&PRJ.act.item===it.id;
         if(it.t==='win')o.push(`<line x1="${px}" y1="${py}" x2="${qx}" y2="${qy}" stroke="${hl?'#3d7fb5':'#9cc3dc'}" stroke-width="12"/><line x1="${px}" y1="${py}" x2="${qx}" y2="${qy}" stroke="#fff" stroke-width="2"/>`);
         else if(it.t==='door'){const R=it.w;o.push(`<line x1="${px}" y1="${py}" x2="${qx}" y2="${qy}" stroke="${sel?'#f3e1c8':'#fbf8f2'}" stroke-width="16"/><path d="M${qx} ${qy}L${qx+nx*R} ${qy+ny*R}A${R} ${R} 0 0 1 ${px} ${py}" fill="none" stroke="${hl?'#3d7fb5':'#a99f90'}" stroke-width="2"/>`);}
+        else if(it.t==='fire'){const dp=it.d||65;o.push(`<path d="M${px} ${py}L${qx} ${qy}L${qx+nx*dp} ${qy+ny*dp}L${px+nx*dp} ${py+ny*dp}Z" fill="${hl?'#f6c79d':'#efe9e0'}" stroke="#8f3f1b" stroke-width="1.5"/><circle cx="${(px+qx)/2+nx*dp*.45}" cy="${(py+qy)/2+ny*dp*.45}" r="${Math.min(it.w,dp)*.18}" fill="#e8792b"/>`);}
         else if(it.t==='cov'){const dp=w.depth;o.push(`<path d="M${px} ${py}L${qx} ${qy}L${qx+nx*dp} ${qy+ny*dp}L${px+nx*dp} ${py+ny*dp}Z" fill="${hl?'#f0a46a':'#e7b68a'}" stroke="#b4562c" stroke-width="1.5"/>`);}
         if(di)o.push(`<path ${di} d="M${px} ${py}L${qx} ${qy}" stroke="transparent" stroke-width="40" style="cursor:ew-resize"/>`);}
       const [cx,cy]=planPt(r,i,L/2),tx=cx+nx*fs*1.7,ty=cy+ny*fs*1.7;

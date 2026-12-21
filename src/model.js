@@ -1,7 +1,7 @@
 // ---- project model: building → floors → rooms → 4 walls → windows / doors / covers; adapter onto the drawing engine ----
 const RAD_DEF=()=>({on:true,L:null,H:null,type:'22',Qn:null,at:'75',d:null,gap:4,n:null});
 const GAP_DEF=()=>({mode:'full',sup:'kon',sock:0,th:1.8});
-let PRJ=null,CUR={room:null,wi:0,rad:{},gaps:[],wins:[],doors:[],runs:[]};
+let PRJ=null,CUR={room:null,wi:0,rad:{},gaps:[],wins:[],doors:[],fires:[],runs:[]};
 const uid=()=>Math.random().toString(36).slice(2,8);
 function defaultRoom(over){const r=Object.assign({id:'r'+uid(),name:'Kuchnia',type:'kuchnia',floor:null,x:0,y:0,w:570,d:500,h:320,Ti:20,n:.7,style:'kamyki',styleOv:{},
   pts:null,ext:['auto','auto','auto','auto'],stair:0,stairT:12,Ust:1.6,reheat:0,win:null,Uw:null,walls:[0,1,2,3].map(()=>({sill:58,depth:21,rad:50,radB:6,items:[]}))},over||{});return normRoom(r);}
@@ -59,7 +59,7 @@ function applyWall(r,wi,silent){r=r||room();wi=Math.max(0,Math.min(wi??PRJ.act.w
   for(const c of cs){const above=wins.find(x=>x.x<c.x+c.w&&x.x+x.w>c.x);COV[c.k]={W:c.w,x:c.x,win:above?above.w:Math.max(40,c.w-20),id:c.id};rad[c.k]=c.rad;}
   const gaps=[];for(let i=0;i<cs.length-1;i++){const a=cs[i],b=cs[i+1];if(!a.gap)a.gap=GAP_DEF();gaps.push({a:a.k,b:b.k,xa:a.x+a.w,xb:b.x,g:a.gap});}
   const runs=[];let cur=null;cs.forEach((c,i)=>{if(!cur){cur={x0:c.x,x1:c.x+c.w,keys:[c.k]};runs.push(cur)}else{cur.x1=c.x+c.w;cur.keys.push(c.k)}if(i<cs.length-1&&gaps[i].g.mode==='sep')cur=null;});
-  CUR={room:r,wi,rad,gaps,wins,doors,runs};
+  CUR={room:r,wi,rad,gaps,wins,doors,fires:w.items.filter(i=>i.t==='fire'),runs};
   if(P.th){P.th.rad=rad;P.th.Ti=r.Ti;}
   if(!silent&&!COV[PRJ.act.cov])PRJ.act.cov=cs.length?cs[Math.min(1,cs.length-1)].k:null;}
 function withWall(r,wi,fn){const pr=room(),pw=PRJ.act.wi;applyWall(r,wi,true);try{return fn()}finally{applyWall(pr,pw,true);}}

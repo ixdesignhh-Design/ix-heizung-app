@@ -88,8 +88,20 @@ function windowEl(cx,w,Y,top,botH){const x=cx-w/2,tw=8,b=Y(botH??SU+4),fr=5.5,sw
     s+=pane(gx,top+fr,sw,tr-top-fr*1.5)+pane(gx,tr+fr*.5,sw,b-tr-fr*1.5)+(i?'':`<rect x="${f2(gx+sw+fr/2-.5)}" y="${f2((tr+b)/2-4)}" width="1" height="8" rx=".4" fill="#c9b27a" stroke="#8d7a4e" stroke-width=".15"/>`);}
   return s;}
 function lbl(x,y,t,s=4.6,c='#fff8ef'){return `<text x="${x}" y="${y}" font-family="Helvetica, Arial, sans-serif" font-size="${s}" font-weight="600" fill="${c}" text-anchor="middle">${t}</text>`;}
-function doorEl(x,w,h,Y){const t=7;return `<rect x="${f2(x-t)}" y="${Y(h+t)}" width="${f2(w+2*t)}" height="${f2(h+t)}" fill="#fdfcf9" stroke="#d3ccbf" stroke-width="0.3"/><rect x="${f2(x)}" y="${Y(h)}" width="${f2(w)}" height="${f2(h)}" fill="#f6f2ea" stroke="#cfc8bb" stroke-width="0.3"/>`+
-  [[.08,.06,.5],[.08,.6,.34]].map(([a,b,c])=>`<rect x="${f2(x+w*a)}" y="${Y(h*(1-b))}" width="${f2(w*(1-2*a))}" height="${f2(h*c)}" fill="none" stroke="#ddd5c8" stroke-width="0.5"/>`).join('')+`<circle cx="${f2(x+w-7)}" cy="${Y(105)}" r="1.4" fill="#a89a84"/>`;}
+function doorEl(x,w,h,Y,lv){const t=8,o=[];lv=lv==2||(lv==null&&w>=120)?2:1;
+  o.push(`<rect x="${f2(x-t)}" y="${Y(h+t+26)}" width="${f2(w+2*t)}" height="${f2(h+t+26)}" fill="#fdfcf9" stroke="#d3ccbf" stroke-width="0.3"/><rect x="${f2(x-t-3)}" y="${Y(h+t+30)}" width="${f2(w+2*t+6)}" height="4.5" fill="#fbfaf6" stroke="#cfc8bb" stroke-width="0.3"/><rect x="${f2(x)}" y="${Y(h+24)}" width="${f2(w)}" height="20" fill="#f7f4ee" stroke="#ddd5c8" stroke-width="0.35"/>`);
+  const lw=w/lv;for(let k=0;k<lv;k++){const lx=x+k*lw,fr=8.5,gx=lx+fr,gw=lw-2*fr,gy0=h*.36,gy1=h-fr,cols=lw>70?3:2,rows=5,cw=gw/cols,rh=(gy1-gy0)/rows;
+    o.push(`<rect x="${f2(lx)}" y="${Y(h)}" width="${f2(lw)}" height="${f2(h)}" fill="#f8f6f1" stroke="#cfc8bb" stroke-width="0.35"/><rect x="${f2(gx)}" y="${Y(gy0-4)}" width="${f2(gw)}" height="${f2(gy0-4-fr)}" fill="none" stroke="#ddd5c8" stroke-width="0.6"/>`);
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const px=gx+i*cw+1,py=gy0+j*rh+1;o.push(`<rect x="${f2(px)}" y="${Y(py+rh-2)}" width="${f2(cw-2)}" height="${f2(rh-2)}" fill="#cfd3d1" stroke="#b9b3a8" stroke-width="0.3"/><path d="M${f2(px+1)} ${Y(py+rh*.3)}q${f2((cw-4)/2)} ${f2(-rh*.25)} ${f2(cw-4)} 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".5"/>`);}
+    const hx=lv===2?(k===0?lx+lw-4:lx+4):lx+lw-6;o.push(`<rect x="${f2(hx-1)}" y="${Y(108)}" width="2" height="9" rx=".5" fill="#2b2b2b"/>`);}
+  return o.join('');}
+function fireEl(x,w,h,Y,CE){const o=[],cw=Math.max(30,w*.42),cx=x+(w-cw)/2+w*.08,fb=[x+w*.1,26,w*.66,Math.min(48,h*.4)];
+  o.push(`<defs><radialGradient id="flm${Math.round(x)}" cx="50%" cy="85%" r="70%"><stop offset="0" stop-color="#fff2b0"/><stop offset=".35" stop-color="#ffb43a"/><stop offset=".7" stop-color="#e2561c"/><stop offset="1" stop-color="#2a1208"/></radialGradient></defs>`);
+  o.push(`<rect x="${f2(cx)}" y="${Y(CE)}" width="${f2(cw)}" height="${f2(CE-h)}" fill="#f7f6f3" stroke="#d6d0c6" stroke-width="0.3"/>`);
+  o.push(`<rect x="${f2(x)}" y="${Y(h)}" width="${f2(w)}" height="${f2(h-4)}" fill="#fbfaf8" stroke="#d6d0c6" stroke-width="0.3"/><rect x="${f2(x+2)}" y="${Y(4)}" width="${f2(w-4)}" height="4" fill="#2a2522"/><rect x="${f2(x+2)}" y="${Y(4.5)}" width="${f2(w-4)}" height="2" fill="#ffc46b" opacity=".8"/>`);
+  o.push(`<rect x="${f2(fb[0]-1.5)}" y="${Y(fb[1]+fb[3]+1.5)}" width="${f2(fb[2]+3)}" height="${f2(fb[3]+3)}" fill="#141210"/><rect x="${f2(fb[0])}" y="${Y(fb[1]+fb[3])}" width="${f2(fb[2])}" height="${f2(fb[3])}" fill="url(#flm${Math.round(x)})"/>`);
+  o.push(`<rect x="${f2(x+w*.8)}" y="${Y(h-14)}" width="${f2(w*.14)}" height="22" fill="#3a332c"/><circle cx="${f2(x+w*.87)}" cy="${Y(h-30)}" r="3" fill="#55703f"/>`);
+  return o.join('');}
 function wallPanel(xa,xb,Y,sock){const w=xb-xa,y0=11,y1=SU-3,S=Math.min(P.frame,w/6),o=[];if(w<8)return '';
   o.push(`<rect x="${f2(xa+1.5)}" y="${Y(y1)}" width="${f2(w-3)}" height="${f2(y1-y0)}" style="fill:var(--cover)" stroke="#bfb7aa" stroke-width="0.25" filter="url(#soft)"/><rect x="${f2(xa+1.5)}" y="${Y(y1)}" width="${f2(w-3)}" height="${f2(y1-y0)}" fill="url(#lit)"/>`);
   const px=xa+1.5+S,pw=w-3-2*S,py=Y(y1-S),ph=y1-y0-2*S;if(pw>4&&ph>4)o.push(`<rect x="${f2(px)}" y="${f2(py)}" width="${f2(pw)}" height="${f2(ph)}" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="0.3"/>`+frezy(px,py,pw,ph));
@@ -102,7 +114,8 @@ function svgWall(style,crop){const CE=DIM.ceil,Y=h=>CE-h,o=[],Wl=WALL;
   o.push(`<rect x="0" y="0" width="${Wl}" height="9" fill="#fbfaf6"/><rect x="0" y="9" width="${Wl}" height="3" fill="#ece6dc"/><rect x="0" y="12" width="${Wl}" height="1.6" fill="#fbfaf6" stroke="#d8d1c5" stroke-width="0.2"/><line x1="0" y1="9" x2="${Wl}" y2="9" stroke="#d3ccbf" stroke-width="0.3"/>`);
   o.push(`<rect x="0" y="${Y(10)}" width="${Wl}" height="10" fill="#fbf9f5" stroke="#d6cfc3" stroke-width="0.25"/>`);
   for(const w of CUR.wins)o.push(windowEl(w.x+w.w/2,w.w,Y,Y(w.top),w.bot));
-  for(const d of CUR.doors)o.push(doorEl(d.x,d.w,d.h||210,Y));
+  for(const d of CUR.doors)o.push(doorEl(d.x,d.w,d.h||210,Y,d.lv));
+  for(const f of CUR.fires||[])o.push(fireEl(f.x,f.w,f.h||115,Y,CE));
   o.push(`<g filter="url(#soft)">`);for(const k in COV)o.push(cover(styleOf(k),k,COV[k].x,Y));
   for(const g of CUR.gaps){if(g.g.mode==='full')o.push(infill(g.xa,g.xb,Y,g.g.sock));}o.push(`</g>`);
   for(const g of CUR.gaps){if(g.g.mode==='panel')o.push(wallPanel(g.xa,g.xb,Y,g.g.sock));else if(g.g.mode==='wall')o.push(sockets(g.xa,g.xb,Y,g.g.sock));
