@@ -26,8 +26,7 @@ function commonDefs(style){
 <pattern id="fins" width="1.6" height="10" patternUnits="userSpaceOnUse"><rect width="1.6" height="10" fill="#8a8379"/><rect x="0.45" width="0.7" height="10" fill="#aaa397"/><rect x="0.45" width="0.12" height="10" fill="#c4bdb1"/></pattern>
 <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".22" stop-color="#000" stop-opacity=".12"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
 <linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".07"/></linearGradient>
-<filter id="woodf" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.42" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .32  0 0 0 0 .2  0 0 0 0 .11  0 0 0 -1.6 1.15"/></filter>
-<pattern id="woodp" width="700" height="260" patternUnits="userSpaceOnUse"><rect width="700" height="260" fill="#c19466"/><rect width="700" height="260" filter="url(#woodf)"/></pattern>
+${matDefs()}
 <filter id="pf" x="-5%" y="-5%" width="110%" height="110%">${morph(r)}<feDropShadow in="${Math.abs(r)<1e-4?'SourceGraphic':'m'}" dx="0.1" dy="0.16" stdDeviation="0.1" flood-color="#000" flood-opacity=".6"/></filter>
 <filter id="pfm" x="-5%" y="-5%" width="110%" height="110%">${morph(r)||'<feOffset dx="0" dy="0"/>'}</filter>
 <radialGradient id="ledg" cx="50%" cy="55%" r="70%"><stop offset="0" stop-color="${P.ledColor}" stop-opacity="1"/><stop offset=".7" stop-color="${P.ledColor}" stop-opacity=".85"/><stop offset="1" stop-color="${P.ledColor}" stop-opacity=".55"/></radialGradient>

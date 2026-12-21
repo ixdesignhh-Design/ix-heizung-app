@@ -22,12 +22,7 @@ const STYLES=[
  {id:'heksy',name:'Plaster miodu',short:'nowoczesny',desc:'Sześciokąty rosnące ku górze: u dołu gęstsze, u góry większe otwory tam, gdzie wychodzi ciepłe powietrze.',open:42,holes:'ok. 100',time:'średni',bridge:'6–11,5 mm',fit:'Designerski akcent do pałacowych wnętrz, ładny z dębem i grafitem. Większe otwory u góry pomagają oddać ciepło.',make:['Mostki od 6 mm u góry do 11,5 mm u dołu','Pełne sześciokąty, bez przycinania przy brzegu','Dużo krótkich odcinków, cięcie średnie']}
 
 ];
-const COLORS=[
- {n:'Biały',c:'#fbfaf7',h:'#ffffff',p:'#fdfcf9'},
- {n:'Kość słoniowa',c:'#efe6d4',h:'#f6f0e4',p:'#f3ebdc'},
- {n:'Grafit',c:'#3e3d3a',h:'#4b4a46',p:'#45443f'},
- {n:'Dąb naturalny',c:'url(#woodp)',h:'url(#woodp)',p:'url(#woodp)',sw:'linear-gradient(160deg,#c9a072,#9d7044 60%,#c19466)'}
-];
+const COLORS=MATS.map((m,i)=>({n:m.n,c:'url(#mc)',h:'url(#mc)',p:'url(#mp)',get sw(){return matSwatch(i)},kind:m.kind}));
 
 const T={de:{lookC:'Farbe und Fräsung',lookF:'Rahmen, Stege und Motivgröße',lookL:'Beleuchtung',aboutS:'Über das gewählte Muster',tPom:'Raum',tW:'Muster',tL:'Aussehen',tH:'Wärme',tR:'Heizkörper',tX:'Laser',tP:'Projekt',tB:'Gebäude',v5:'Verkl. 3D',v10:'Gebäude',tPom:'Raum',tM:'Verkleidung',v9:'Grundriss',v10:'Gebäude 3D',lasK:'SVG der Kassetten (mit Steckdosen-Ausschnitten)',budN:'Daten des ganzen Gebäudes: Mauerwerk, Fenster, Etagen und Gesamtleistung. Außenwände jedes Raumes erkennt die App aus dem Grundriss.',v8:'Raum 3D',pscX:'Motivgröße – Breite (Front und Seiten)',pscY:'Motivgröße – Höhe (Front und Seiten)',tR:'Heizkörper',tB:'Gebäude',outWL:'Breite des Auslasses',outLenL:'Länge des Auslasses (zum Heizkörper)',inLenL:'Länge des Einlasses',grzN:'Daten vom Typenschild oder aus dem Herstellerkatalog. Leeres Feld = automatisch berechneter Wert (graue Vorgabe).',h1:'Heizkörperverkleidungen',sub:'Neunzehn lasergeschnittene Muster im gleichen Rahmen · Wandansicht schematisch',v1:'Wand',v2:'Nahansicht',v3:'Seite',v4:'Schnitt',vent:'Lüftungsschlitz unter der Fensterbank',f1:'Ohne',f2:'Fase',f3:'Abrundung',f4:'Klassisch',f5:'Zierfuge',
  warn:'Ohne Schlitz bleibt die warme Luft in der Verkleidung. Der Heizkörper gibt deutlich weniger Wärme ab und das Thermostat schließt das Ventil zu früh. Den Schlitz bei jedem Muster beibehalten.',
@@ -35,7 +30,7 @@ const T={de:{lookC:'Farbe und Fräsung',lookF:'Rahmen, Stege und Motivgröße',l
  dN:'Zwischen den Heizkörpern geschlossene Kassetten im gleichen Rahmen. Steckdosen in der Kassette werden nach vorne verlegt. Die Wandansicht ist schematisch und wird per Aufmaß bestätigt.',
  s1:'Offene Fläche Muster',s2:'Öffnungen pro Feld',s3:'Schneidezeit',s4:'Stege',prev:'Vorheriges Muster',next:'Nächstes Muster',fs:'Vollbild',frameL:'Rahmenbreite',tP:'Projekt',pjSave:'Projekt speichern',pjSaveB:'Speichern',pjList:'Gespeicherte Projekte',pjLoad:'Code laden',pjCodeB:'Laden',pjCodeH:'Der Kurzcode (IX-…) funktioniert in der App auf claude.ai (angemeldet). Der lange Textcode funktioniert überall, auch in der HTML-Datei ohne Internet.',pjShare:'An Kunden senden / vom Kunden erhalten',pjCopy:'Textcode kopieren',pjFile:'Projektdatei herunterladen',pjOpen:'Projektdatei laden',pjShareH:'Der Kunde öffnet die HTML-Datei, stellt Muster und Maße ein und kopiert hier den Textcode oder lädt die Projektdatei herunter und schickt sie dir, z. B. per WhatsApp. Du fügst den Code ein oder lädst die Datei und hast seine Einstellungen.',v7:'Fensterbank',outH:'Auslass in der Fensterbank',inH:'Einlass am Boden',inHL:'Höhe des Bodenschlitzes',reflL:'Reflexdämmung hinter dem Heizkörper',fansL:'12-V-Lüfter unter dem Heizkörper',lasS:'Fensterbank-SVG laden (Öffnungen + Gitter)',tW:'Muster',tL:'Aussehen',tM:'Maße',tH:'Wärme',tX:'Laser',tO:'Beschreibung',v6:'Kassette',dWin:'Fenster oben ab Boden (cm)',dCeil:'Raumhöhe (cm)',v5:'3D',ledL:'LED-Beleuchtung hinter den Feldern',ledCustom:'Eigene Farbe',dimH:'Raummaße (1:1)',dSill:'Unterkante Fensterbank ab Boden (cm)',dRad:'Heizkörperhöhe (cm)',dRadB:'Heizkörper ab Boden (cm)',dDepth:'Tiefe der Verkleidung (cm)',dA:'Breite Verkleidung A (cm)',dB2:'Breite Verkleidung B (cm)',dC2:'Breite Verkleidung C (cm)',dG1:'Kassette A–B (cm)',dG2:'Kassette B–C (cm)',dNote:'Startwerte sind aus den Fotos geschätzt (Steckdosenrahmen 80,7 mm, Heizkostenverteiler, Thermostatkopf), Genauigkeit ca. ±5 cm. Gemessene Werte eintragen – Zeichnung, Felder und Laserdateien rechnen sich 1:1 um.',dReset:'Schätzung aus den Fotos wiederherstellen',barsL:'Stegstärke',heatH:'Wärmeabgabe',heatF:'Offene Fläche der ganzen Front (mit Rahmen und Schlitz)',lasH:'Dateien für den Laser',lasP:'Platten mit aktueller Steg- und Rahmenstärke, Konturen in mm, mit 10 mm Überlappung für den Rahmen.',lasB:'SVG für den Laser herunterladen',lasC:'SVG kopieren',foot:'Visualisierung · Maße per Aufmaß zu bestätigen'},
  pl:{s1:'Prześwit wzoru',s2:'Otwory na panel',s3:'Czas cięcia',s4:'Szprosy',prev:'Poprzedni wzór',next:'Następny wzór',fs:'Pełny ekran'}};
-const COLDE=['Weiß','Elfenbein','Graphit','Eiche natur'];
+const COLDE=MATS.map(m=>m.de);
 const DE={
  kamyki:{name:'Kiesel',short:'organisch',desc:'Weiche, abgerundete Öffnungen wie Kiesel im Bach. Ein ruhiges Muster, das das Auge nicht ermüdet.',holes:'34',time:'kurz',fit:'Für helle, ruhige Räume, verbindet Palastinterieur und Moderne. Gibt von allen Mustern die meiste Wärme ab.',make:['Birkensperrholz 6 mm, Laser 24 W','Stege 12 mm, sehr steifes Feld','Voller Rand 10 mm um das Muster']},
  liscie:{name:'Blätter',short:'floral',desc:'Ranken wachsen vom Sockel nach oben, jedes Feld hat sein eigenes Bild. Das dekorativste Muster.',holes:'ca. 70 Blätter',time:'lang',fit:'Für Palastsäle mit Stuck und klassische Räume. Belebt die Wand wie eine Pflanze, die man nicht gießen muss.',make:['Stiele 8,5 mm, Zweige 6 mm','Jedes Blatt hängt am Stiel, nichts fällt heraus','Schneiden 2–3 Mal länger als Kiesel']},
@@ -66,7 +61,7 @@ const S=s=>lang==='de'?Object.assign({},s,DE[s.id]):s;
 function applyLang(){
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=lang==='de'?(T.de[e.dataset.t]||PLTXT[e.dataset.t]):PLTXT[e.dataset.t]);
-  document.title=(lang==='de'?'Heizkörperverkleidungen – Muster':'Obudowy grzejników – wzory')+' · IX AI Software';
+  document.title=(lang==='de'?'Heizkörperverkleidungen – Muster':'Obudowy grzejników – wzory')+' · IX Design';
   $('prev').setAttribute('aria-label',tr('prev'));$('fs').setAttribute('aria-label',tr('fs'));$('next').setAttribute('aria-label',tr('next'));
   $('lang').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
   strip.querySelectorAll('.chip').forEach(b=>{const s=S(STYLES[+b.dataset.i]);b.querySelector('.cn').textContent=s.name;b.querySelector('.cs').textContent=s.short+' · '+s.open+'%'});
@@ -82,14 +77,14 @@ P.lang=lang;P.wzm='room';PRJ=defaultProject();applyWall();
 const MOTIF={sceny:[330,360],kamyki:[76,76],liscie:[60,28],krzyzyki:[48,48],deco:[18,18],listwy:[37,37],kratka:[44,44],tecze:[104,104],owale:[56,70],kropki:[46,46],kwatrefolia:[64,64],meander:[42,42],rozety:[73,73],luski:[60,30],pilaster:[31,270],arkady:[46,300],romby:[46,92],fale:[29.5,280],heksy:[37.5,32.5]};
 const BASE={sceny:7,pilaster:9,arkady:8.5,romby:7.5,fale:10,heksy:6,kamyki:12,liscie:6,krzyzyki:6.5,deco:26,listwy:15,kwatrefolia:11,meander:6,rozety:6,luski:9,kratka:8,tecze:6,owale:7,kropki:6.5};
 strip.innerHTML=STYLES.map((s,i)=>`<button class="chip" data-i="${i}" aria-pressed="false"><img alt="" data-th="${s.id}"><span><b class="cn">${s.name}</b><span class="cs">${s.short} · ${s.open}%</span></span></button>`).join('');
-cols.insertAdjacentHTML('beforeend',COLORS.map((c,i)=>`<button data-c="${i}" aria-label="${c.n}" style="background:${c.sw||c.c}" aria-pressed="false"></button>`).join(''));
+cols.insertAdjacentHTML('beforeend',COLORS.map((c,i)=>`<button data-c="${i}" aria-label="${c.n}" style="background:${c.sw} center/cover" aria-pressed="false"></button>`).join(''));
 function thumbs(){strip.querySelectorAll('img[data-th]').forEach(im=>{const id=im.dataset.th,w=33.3,h=36,sid=symFor(id,w,h,'T');SYMUSED=new Set();
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="88" height="160" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="--plate:#f4efe6"><defs>${symMarkup(sid)}<pattern id="fn" width="1.6" height="10" patternUnits="userSpaceOnUse"><rect width="1.6" height="10" fill="#8a8379"/><rect x="0.45" width="0.7" height="10" fill="#aaa397"/></pattern></defs><rect width="${w}" height="${h}" fill="url(#fn)"/><use href="#${sid}" width="${w}" height="${h}"/></svg>`;
   if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));});}
 thumbs();
 
 function paint(){
-  const c=COLORS[ci],r=document.documentElement.style;
+  MAT.cur=ci;const c=COLORS[ci],r=document.documentElement.style;
   r.setProperty('--cover',c.c);r.setProperty('--cover-hi',c.h);r.setProperty('--plate',c.p);
   $('cname').textContent=lang==='de'?COLDE[ci]:c.n;
   cols.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===ci));
@@ -143,10 +138,10 @@ let pane='wzory';try{pane=localStorage.getItem('pane')||'wzory'}catch(e){}if(!['
 function tabs(){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pane));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p===pane));try{localStorage.setItem('pane',pane)}catch(e){}}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pane=b.dataset.p;tabs()}});tabs();
 const IS3=()=>view==='3d'||view==='pokoj'||view==='budynek';
-let tR=0;function reR(){if(view!=='pokoj'&&view!=='budynek')return;clearTimeout(tR);tR=setTimeout(()=>{const el=$('r3');if(!el)return;const st={style:STYLES[si].id,colors:COLORS[ci],wood:ci===3,led:P.led,floor:MAP.f3||'all'};
+let tR=0;function reR(){if(view!=='pokoj'&&view!=='budynek')return;clearTimeout(tR);tR=setTimeout(()=>{const el=$('r3');if(!el)return;const st={style:STYLES[si].id,frez,colors:COLORS[ci],wood:MATS[ci].kind==='wood',mat:ci,led:P.led,ledColor:P.ledColor,floor:MAP.f3||'all'};
   (view==='pokoj'?buildRoom(el,st):buildBuilding(el,st,id=>{PRJ.act.room=id;const r=room();PRJ.act.wi=Math.max(0,r.walls.findIndex(w=>w.items.some(i=>i.t==='cov')));PRJ.act.cov=null;view='pokoj';changed('all');})).catch(e=>{console.error(e);el.innerHTML=`<p style="padding:24px;margin:0">${lang==='de'?'Ansicht konnte nicht erstellt werden.':'Nie udało się zbudować widoku.'}</p>`})},150);}
 let t3=0;function re3(){if(view==='pokoj'){reR();return;}if(view!=='3d')return;clearTimeout(t3);t3=setTimeout(()=>{const el=$('v3');if(!el)return;
-  build3(el,{style:STYLES[si].id,frez,colors:COLORS[ci],wood:ci===3,led:P.led,ledColor:P.ledColor,vent}).catch(()=>{el.innerHTML=`<p style="padding:24px;margin:0;color:#5b544b">${lang==='de'?'3D-Ansicht konnte nicht erstellt werden.':'Nie udało się zbudować widoku 3D.'}</p>`})},120);}
+  build3(el,{style:STYLES[si].id,frez,colors:COLORS[ci],wood:MATS[ci].kind==='wood',mat:ci,led:P.led,ledColor:P.ledColor,vent}).catch(e=>{console.error(e);el.innerHTML=`<p style="padding:24px;margin:0;color:#5b544b">${lang==='de'?'3D-Ansicht konnte nicht erstellt werden.':'Nie udało się zbudować widoku 3D.'}</p>`})},120);}
 const LEDS=[['#ffcf8a','2700 K'],['#fff1d6','4000 K'],['#dfeaff','6500 K'],['#4f8cff','blue'],['#44d38a','green'],['#a15cff','violet'],['#ff4d4d','red']];
 $('ledc').innerHTML=LEDS.map(([c,n])=>`<button data-l="${c}" aria-label="${n}" title="${n}" style="background:${c}"></button>`).join('');
 function ledUI(){$('led').setAttribute('aria-pressed',P.led);$('ledc').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===P.ledColor));}
@@ -554,7 +549,8 @@ $('frez').addEventListener('click',e=>{const b=e.target.closest('button');if(b){
 function go(d){setStyle(STYLES.findIndex(x=>x.id===effStyle())+d)}
 strip.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setStyle(+b.dataset.i)});
 $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;Z.s=1;Z.x=Z.y=0;render(true)}});
-cols.addEventListener('click',e=>{const b=e.target.closest('button');if(b){ci=+b.dataset.c;paint();re3()}});
+cols.addEventListener('click',e=>{const b=e.target.closest('button');if(b){ci=+b.dataset.c;paint();render(false)}});
+MAT.onready=()=>{if(!IS3())render(false);else re3();};
 $('prev').addEventListener('click',()=>go(-1));$('next').addEventListener('click',()=>go(1));
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 let tx=null;const st=$('stage');
@@ -584,7 +580,7 @@ $('fs').addEventListener('click',()=>{const st=$('stage'),on=!st.classList.conta
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('stage').classList.contains('fsx'))fsSet(false);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('stage').classList.contains('fsx'))fsSet(false);});
 enhanceSliders();buildForms();rbarUI();applyLang();paint();optUI();opts();render(false);
-try{const sv=JSON.parse(localStorage.getItem('ixState')||'null');if(sv)setState(sv);}catch(e){console.error(e)}
+try{const sv=JSON.parse(localStorage.getItem('ixState')||'null');if(sv){if(sv.ui&&['3d','pokoj','budynek'].includes(sv.ui.view))sv.ui.view='sciana';setState(sv);}}catch(e){console.error(e)}
 pjRefresh();
-window.IXT={getState,setState,packCode,unpackCode,changed,setView:v=>{view=v;render(true)}};
+window.IXT={getState,setState,packCode,unpackCode,changed,setView:v=>{view=v;render(true)},get view(){return view},get frez(){return frez},get ci(){return ci},STYLES,DEN:DE,RC,render:a=>render(a)};
 }
