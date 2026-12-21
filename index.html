@@ -442,6 +442,7 @@ body.ofon{overflow:hidden}
  .ofdoc figure,.ofdoc table,.ofrow{break-inside:avoid}}
 @media(max-width:600px){.acts{gap:6px!important}.acts .ib{width:38px!important;height:38px!important}}
 @media(max-width:460px){.top .brand>div{display:none}}
+#badge{display:none!important}
 /* ruch */
 .seg button,.rail button,.vnav button,.chipb,.opt button,.chip,.btn,.ib,.tog i,.tog i::after{transition:box-shadow .15s,background .15s,color .15s,transform .15s,left .2s}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -2759,6 +2760,19 @@ VIEW.onready=()=>IXT.render(false);
       VIEW.img=null;VIEW.key='';GL.viewTex&&(GL.viewTex.dispose(),GL.viewTex=null,GL.viewKey='');viewURL();IXT.render(false);};im.src=u;};
     $('viewRst').onclick=()=>{try{localStorage.removeItem('ixViewImg')}catch(_){}VIEW.img=null;VIEW.key='';GL.viewTex&&(GL.viewTex.dispose(),GL.viewTex=null,GL.viewKey='');viewURL();IXT.render(false);};};
   ui();$('lang').addEventListener('click',()=>setTimeout(ui,0));})();
+
+// ---------- kitchen of the palace: double door on the wall right of the windows, corner fireplace in its right corner (once per room) ----------
+(function(){let ch=false;const id=p=>p+Math.random().toString(36).slice(2,8);if(PRJ.building._ixfx)return;PRJ.building._ixfx=1;ch=true;
+  const r=PRJ.rooms.find(x=>/^(kuchnia|küche)$/i.test(String(x.name).trim()))||null;
+  if(r&&r.walls&&r.walls.length>=4){
+    const wi=1,w=r.walls[wi],L=wallLen(r,wi),FW=110;
+    w.items=w.items.filter(i=>i.t!=='fire');for(const x of r.walls)x.items=x.items.filter(i=>i.t!=='fire');
+    w.items.push({t:'fire',id:id('f'),x:Math.max(0,Math.round(L-FW)),w:FW,h:115,d:65});
+    let d=r.walls.flatMap(x=>x.items).find(i=>i.t==='door');
+    if(d&&!w.items.includes(d)){for(const x of r.walls)x.items=x.items.filter(i=>i!==d);w.items.push(d);}
+    if(!d){d={t:'door',id:id('d'),h:Math.min(r.h-20,245)};w.items.push(d);d.x=0;d.w=150;}
+    d.lv=2;if(!(d.w>=130))d.w=150;const room0=L-FW-20;if(!(d.x>=0)||d.x+d.w>room0)d.x=Math.max(10,Math.round((room0-d.w)/2));}
+  if(ch)IXT.changed('all');})();
 // ---------- offer document ----------
 function offer(q,client,withPrice){const de=isDE(),r=room(),A=IXT.RC(),m=MATS[MAT.cur],today=new Date(),no='IX-'+today.toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Math.floor(Math.random()*900+100));
   let shot='';try{if(GL.r&&GL.scene&&GL.cam){GL.r.render(GL.scene,GL.cam);shot=GL.r.domElement.toDataURL('image/jpeg',.88);}}catch(e){}
