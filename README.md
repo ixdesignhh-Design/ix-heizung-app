@@ -1,4 +1,4 @@
-# IX Obudowy grzejników · IX AI Software
+# IX Obudowy grzejników · IX Design
 
 Aplikacja do projektowania ażurowych obudów grzejników (rama MDF 18 mm, panele sklejka 6 mm, cięcie laserem).
 Wzory, widoki 1:1 i 3D, obliczenia mocy grzejnika i zapotrzebowania na ciepło, eksport SVG do lasera, język PL / DE.
@@ -9,6 +9,9 @@ Wzory, widoki 1:1 i 3D, obliczenia mocy grzejnika i zapotrzebowania na ciepło, 
 3. Uruchamiaj zawsze z ikony – pełny ekran, działa też bez internetu (po pierwszym otwarciu).
 
 Projekty zapisują się na urządzeniu. Między urządzeniami przenosi się je kodem (karta „Projekt”).
+
+## Wygląd
+IX Design System 1.0 (jak IX Wall Studio Pro): neumorfizm, akcent pomarańcz IX, Manrope, motyw jasny/ciemny (przycisk z księżycem), ciche dźwięki kliknięć (przycisk z głośnikiem). Menu kroków po lewej, panel „Krok X z 8” z przyciskiem „Dalej”, scena po prawej. Warstwa stylu jest na końcu stylów w `src/index.html`, dźwięki i motyw w `src/ixui.js`, kroki w `src/ixglue.js`.
 
 ## Struktura
 - `index.html` – gotowa aplikacja (jeden plik, generowany – nie edytuj ręcznie)
@@ -23,4 +26,4 @@ git add -A && git commit -m "opis zmiany" && git push
 ```
 iPad pobierze nową wersję przy następnym uruchomieniu z internetem.
 
-© IX AI Software
+© IX Design
