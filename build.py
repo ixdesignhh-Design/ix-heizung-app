@@ -11,11 +11,11 @@ html = re.sub(r'<script src="([a-z0-9]+\.js)"></script>',
 head = '''<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="IX Obudowy">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#151413">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#e4e6eb" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#1f2127" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">'''
-vp = '<meta name="viewport" content="width=device-width, initial-scale=1">'
+vp = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
 assert vp in html
 html = html.replace(vp, vp + '\n' + head, 1)
 sw = "<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});}</script>\n"
