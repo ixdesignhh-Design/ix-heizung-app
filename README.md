@@ -13,6 +13,12 @@ Projekty zapisują się na urządzeniu. Między urządzeniami przenosi się je k
 ## Wygląd
 IX Design System 1.0 (jak IX Wall Studio Pro): neumorfizm, akcent pomarańcz IX, Manrope, motyw jasny/ciemny (przycisk z księżycem), ciche dźwięki kliknięć (przycisk z głośnikiem). Menu kroków po lewej, panel „Krok X z 8” z przyciskiem „Dalej”, scena po prawej. Warstwa stylu jest na końcu stylów w `src/index.html`, dźwięki i motyw w `src/ixui.js`, kroki w `src/ixglue.js`.
 
+## Nowości (grudzień 2026)
+- Widoki 3D na WebGL (three.js, `three.min.js`): prawdziwa grubość płyt i wycięć wzoru, parapety z zamkniętymi końcami i kratkami, cienie, jeden wspólny renderer (mniej pamięci na iPadzie).
+- Realistyczne wykończenia (`src/mat.js`): biel i kość słoniowa (satyna), grafit, antracyt struktura, szałwia, granat, dąb, orzech, mosiądz szczotkowany.
+- Cofnij / ponów, autozapis także przy zamknięciu aplikacji; po awarii start w widoku 2D.
+- Karta „Oferta”: wycena, lista cięcia MDF i parapetów, płyty do lasera z liczbą arkuszy i czasem cięcia, oferta dla klienta do druku / PDF.
+
 ## Struktura
 - `index.html` – gotowa aplikacja (jeden plik, generowany – nie edytuj ręcznie)
 - `src/` – źródła (`index.html` + moduły JS)

@@ -136,7 +136,8 @@ const PSC={x:1,y:1};   // pattern scale (motif width / height), front and sides
 function symFor(style,w,h,tag){const sx=tag==='T'?1:PSC.x,sy=tag==='T'?1:PSC.y,gw=w/sx,gh=h/sy,key=style+'|'+w.toFixed(2)+'|'+h.toFixed(2)+'|'+tag+'|'+sx+'|'+sy;let s=SYMC.get(key);
   if(!s){const id='g'+(SYMN++);let seed=7;for(const ch of key)seed=(seed*31+ch.charCodeAt(0))>>>0;
     const body=GEN[style](gw,gh,seed,id);s={id,markup:`<symbol id="${id}" viewBox="0 0 ${fx2(gw)} ${fx2(gh)}" preserveAspectRatio="none">${body}</symbol>`};SYMC.set(key,s);
-    if(SYMC.size>400){const first=SYMC.keys().next().value;SYMC.delete(first);}}
+    while(SYMC.size>160){const first=SYMC.keys().next().value;SYMC.delete(first);}}
+  else{SYMC.delete(key);SYMC.set(key,s);}
   SYMUSED.add(s);return s.id;}
 function takeDefs(){const o=[...SYMUSED].map(s=>s.markup).join('');SYMUSED=new Set();return o;}
 function symMarkup(id){for(const s of SYMC.values())if(s.id===id)return s.markup;return '';}
