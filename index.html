@@ -824,6 +824,59 @@ function matDefs(){const i=MAT.cur,m=MATS[i],t=matTex(m),u=matURL(i,()=>MAT.onre
 
 </script>
 <script>
+// ---- view through the windows: the garden photo, graded for the season; used by 2D (SVG pattern) and 3D (projected landscape) ----
+const SEASONS=[['wiosna','Wiosna','Frühling'],['lato','Lato','Sommer'],['jesien','Jesień','Herbst'],['zima','Zima','Winter'],['wieczor','Wieczór','Abend']];
+const VIEW={season:'wiosna',img:null,cv:null,key:'',url:null,urlKey:'',loading:null,onready:null,
+  sky:{wiosna:['#9cc4ec','#e6f0f8'],lato:['#7fb4ea','#dcecf9'],jesien:['#a8bcd0','#e9e4d8'],zima:['#c7d3df','#eef1f4'],wieczor:['#2c3557','#f0a868']}};
+try{VIEW.season=localStorage.getItem('ixSeason')||'wiosna';}catch(e){}
+// default view: wide garden panorama + depth map (white = near); an own photo has no depth map
+function viewIsDefault(){return viewSrc()==='widok.jpg'}
+function viewDepth(){if(!viewIsDefault())return Promise.resolve(null);if(VIEW.depth)return Promise.resolve(VIEW.depth);
+  return VIEW.dl||(VIEW.dl=new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);
+    VIEW.depth={w:c.width,h:c.height,a:d.data,at(u,v){u=Math.max(0,Math.min(1,u));v=Math.max(0,Math.min(1,v));const X=Math.min(this.w-1,Math.round(u*(this.w-1))),Y=Math.min(this.h-1,Math.round(v*(this.h-1)));return this.a[(Y*this.w+X)*4]/255;}};c.width=c.height=0;res(VIEW.depth);};im.onerror=()=>{VIEW.dl=null;res(null)};im.src='widok_glebia.png';}));}
+function viewSrc(){try{return localStorage.getItem('ixViewImg')||'widok.jpg'}catch(e){return 'widok.jpg'}}
+function viewLoad(){const src=viewSrc();if(VIEW.img&&VIEW.img._src===src)return Promise.resolve(VIEW.img);if(VIEW.loading&&VIEW.loading._src===src)return VIEW.loading;
+  const p=new Promise((res,rej)=>{const im=new Image();im.onload=()=>{im._src=src;VIEW.img=im;VIEW.key='';res(im)};im.onerror=rej;im.src=src;});p._src=src;return VIEW.loading=p;}
+const _hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;}return [h,s,l]};
+const _rgbh=(h,s,l)=>{h=((h%360)+360)%360/360;if(!s)return [l,l,l].map(v=>v*255);const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};return [f(h+1/3)*255,f(h)*255,f(h-1/3)*255];};
+// graded canvas for the current season (one kept in memory)
+function viewCanvas(){const im=VIEW.img;if(!im)return null;const k=VIEW.season+'|'+im._src;if(VIEW.cv&&VIEW.key===k)return VIEW.cv;
+  const W=Math.min(1024,im.naturalWidth),Hh=Math.round(W*im.naturalHeight/im.naturalWidth),c=VIEW.cv&&VIEW.cv.width===W?VIEW.cv:document.createElement('canvas');c.width=W;c.height=Hh;
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,Hh);const s=VIEW.season,LV=viewIsDefault()?.5:.6;
+  if(s!=='wiosna'){const d=x.getImageData(0,0,W,Hh),a=d.data;
+    for(let y=0;y<Hh;y++){const v=y/Hh;for(let X=0;X<W;X++){const i=(y*W+X)*4;let [h,S,L]=_hsl(a[i],a[i+1],a[i+2]);
+      const green=h>50&&h<175&&S>.1,sky=h>185&&h<255&&L>.45&&v<.55,white=L>.8&&S<.25,lawn=green&&v>LV;let o=null;
+      const n=((X*928371+y*1237)%997)/997;   // cheap per-pixel variation
+      if(s==='lato'){if(green){o=_rgbh(h+4,Math.min(1,S*1.18),L*.9);}else if(sky)o=_rgbh(h,Math.min(1,S*1.15),L*.97);else if(white&&v<.85&&!sky&&X<W*.35)o=_rgbh(95,.35,L*.62);}
+      else if(s==='jesien'){if(lawn)o=_rgbh(h-22,S*.85,L*.9);else if(green){const t=(Math.sin(X*.013+y*.009)+Math.sin(X*.004-y*.017))*.5;o=_rgbh(t>.25?12+n*14:t>-.3?32+n*12:48+n*10,Math.min(1,S*1.25+.12),L*(.88+n*.1));}
+        else if(white&&!sky&&v>.3)o=_rgbh(46,.32,L*.86);else if(sky)o=_rgbh(h,S*.55,Math.min(1,L*1.03));}
+      else if(s==='zima'){const lum=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)/255,sw=Math.max(0,Math.min(1,(v-LV+.04)/.16)),sw2=sw*sw*(3-2*sw);
+        let t;if(sky||(white&&v<.5))t=_rgbh(212,.12,Math.min(.95,L*1.02));
+        else{const tree=green?_rgbh(28,.08,.3+lum*.45):_rgbh(h,S*.3,L*.92);const snow=_rgbh(212,.13,Math.min(.97,.7+lum*.32));
+          const k=green?sw2:sw2*.55;t=[tree[0]+(snow[0]-tree[0])*k,tree[1]+(snow[1]-tree[1])*k,tree[2]+(snow[2]-tree[2])*k];}
+        o=[t[0]*.8+206*.2,t[1]*.8+212*.2,t[2]*.8+222*.2];}
+      else if(s==='wieczor'){const g=Math.max(0,1-v*1.6);if(sky||(white&&v<.45))o=_rgbh(20+v*240,.55,.45+(1-v)*.12);
+        else{const k=.34+.12*g;o=[a[i]*k*1.25,a[i+1]*k*1.02,a[i+2]*k*.95];o=o.map(c=>c);}
+        if(!sky&&!white){o=o||[a[i],a[i+1],a[i+2]];}}
+      if(o){a[i]=o[0];a[i+1]=o[1];a[i+2]=o[2];}}}
+    x.putImageData(d,0,0);
+    if(s==='wieczor'){x.globalCompositeOperation='screen';for(let k=0;k<14;k++){const px=((k*7919)%97)/97*W,py=Hh*(.4+((k*3571)%31)/31*.15);const g=x.createRadialGradient(px,py,0,px,py,6+k%4*3);g.addColorStop(0,'rgba(255,214,140,.95)');g.addColorStop(1,'rgba(255,180,90,0)');x.fillStyle=g;x.fillRect(px-20,py-20,40,40);}x.globalCompositeOperation='source-over';}}
+  VIEW.cv=c;VIEW.key=k;return c;}
+// blob URL for SVG <image> (2D); calls onready when it changes
+function viewURL(){const k=VIEW.season+'|'+viewSrc();if(VIEW.url&&VIEW.urlKey===k)return VIEW.url;
+  if(VIEW._pend===k)return VIEW.url;VIEW._pend=k;
+  viewLoad().then(()=>{const c=viewCanvas();c.toBlob(b=>{if(!b)return;const old=VIEW.url;VIEW.url=URL.createObjectURL(b);VIEW.urlKey=k;VIEW._pend='';VIEW.aspect=c.height/c.width;if(old)setTimeout(()=>URL.revokeObjectURL(old),3000);VIEW.onready&&VIEW.onready();},'image/jpeg',.86);}).catch(()=>{VIEW._pend='';});
+  return VIEW.url;}
+// SVG defs: #glass becomes the garden seen through the wall (one continuous picture behind all windows)
+function viewDefs(){const u=viewURL(),CE=DIM.ceil,Wl=Math.max(WALL,420),ar=VIEW.aspect||1.127,ih=Wl*ar,iy=(CE-205)-(VIEW.aspect&&VIEW.aspect<.8?.42:.5)*ih,sk=VIEW.sky[VIEW.season]||VIEW.sky.wiosna;
+  const ref=`<linearGradient id="glref" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".22" stop-color="#fff" stop-opacity=".08"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#fff" stop-opacity=".12"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></linearGradient>`+
+    `<linearGradient id="glsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".08" stop-color="#000" stop-opacity=".06"/><stop offset=".3" stop-color="#000" stop-opacity="0"/></linearGradient>`;
+  if(!u)return `<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk[0]}"/><stop offset="1" stop-color="${sk[1]}"/></linearGradient>`+ref;
+  return `<pattern id="glass" patternUnits="userSpaceOnUse" x="0" y="0" width="${Wl}" height="${CE+40}"><rect width="${Wl}" height="${CE+40}" fill="${sk[0]}"/><image href="${u}" x="0" y="${iy.toFixed(1)}" width="${Wl}" height="${ih.toFixed(1)}" preserveAspectRatio="none"/></pattern>`+ref;}
+function seasonName(id){const s=SEASONS.find(x=>x[0]===id)||SEASONS[0];return P.lang==='de'?s[2]:s[1];}
+
+</script>
+<script>
 // ---- drawing engine (all units in cm) ----
 const COV={A:{W:150,x:30,win:130},B:{W:118,x:240,win:100},C:{W:96,x:420,win:80}};
 let H=77,SU=82,WALL=560,GAPS=[60,62],PLH=7;
@@ -845,7 +898,7 @@ function morph(r){ // r in cm, +dilate (thicker bars) / -erode
 function commonDefs(style){
   const r=P.ch/20;
   return `<defs>
-<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe7ea"/><stop offset="1" stop-color="#c7d2d6"/></linearGradient>
+${viewDefs()}
 <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c7350"/><stop offset="1" stop-color="#7d5a3e"/></linearGradient>
 <radialGradient id="wallsh" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".05"/></radialGradient>
 <linearGradient id="und" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d2c6"/><stop offset="1" stop-color="#ece6dc"/></linearGradient>
@@ -910,7 +963,8 @@ function windowEl(cx,w,Y,top,botH){const x=cx-w/2,tw=8,b=Y(botH??SU+4),fr=5.5,sw
   s+=`<rect x="${x-tw-3}" y="${top-tw-7}" width="${w+2*tw+6}" height="5" rx="0.6" fill="#fbfaf6" stroke="#cfc8bb" stroke-width="0.3"/><rect x="${x-tw-1.5}" y="${top-tw-2.6}" width="${w+2*tw+3}" height="2.6" fill="#f3efe8" stroke="#d6cfc3" stroke-width="0.25"/>`;
   s+=`<rect x="${x}" y="${top}" width="${w}" height="${ht}" fill="#f4f1ea"/>`;
   const tr=top+Math.min(55,ht*.28);
-  for(let i=0;i<2;i++){const gx=x+fr+i*(sw+fr);s+=`<rect x="${f2(gx)}" y="${f2(top+fr)}" width="${f2(sw)}" height="${f2(tr-top-fr*1.5)}" fill="url(#glass)" stroke="#cfc8bb" stroke-width="0.3"/><rect x="${f2(gx)}" y="${f2(tr+fr*.5)}" width="${f2(sw)}" height="${f2(b-tr-fr*1.5)}" fill="url(#glass)" stroke="#cfc8bb" stroke-width="0.3"/>`;}
+  for(let i=0;i<2;i++){const gx=x+fr+i*(sw+fr);const pane=(px,py,pw,ph)=>`<rect x="${f2(px)}" y="${f2(py)}" width="${f2(pw)}" height="${f2(ph)}" fill="url(#glass)"/><rect x="${f2(px)}" y="${f2(py)}" width="${f2(pw)}" height="${f2(ph)}" fill="#dfe9ee" opacity=".1"/><rect x="${f2(px)}" y="${f2(py)}" width="${f2(pw)}" height="${f2(ph)}" fill="url(#glsh)"/><rect x="${f2(px)}" y="${f2(py)}" width="${f2(pw)}" height="${f2(ph)}" fill="url(#glref)"/><rect x="${f2(px+.4)}" y="${f2(py+.4)}" width="${f2(pw-.8)}" height="${f2(ph-.8)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".35"/><rect x="${f2(px)}" y="${f2(py)}" width="${f2(pw)}" height="${f2(ph)}" fill="none" stroke="#b9b1a4" stroke-width="0.35"/>`;
+    s+=pane(gx,top+fr,sw,tr-top-fr*1.5)+pane(gx,tr+fr*.5,sw,b-tr-fr*1.5)+(i?'':`<rect x="${f2(gx+sw+fr/2-.5)}" y="${f2((tr+b)/2-4)}" width="1" height="8" rx=".4" fill="#c9b27a" stroke="#8d7a4e" stroke-width=".15"/>`);}
   return s;}
 function lbl(x,y,t,s=4.6,c='#fff8ef'){return `<text x="${x}" y="${y}" font-family="Helvetica, Arial, sans-serif" font-size="${s}" font-weight="600" fill="${c}" text-anchor="middle">${t}</text>`;}
 function doorEl(x,w,h,Y){const t=7;return `<rect x="${f2(x-t)}" y="${Y(h+t)}" width="${f2(w+2*t)}" height="${f2(h+t)}" fill="#fdfcf9" stroke="#d3ccbf" stroke-width="0.3"/><rect x="${f2(x)}" y="${Y(h)}" width="${f2(w)}" height="${f2(h)}" fill="#f6f2ea" stroke="#cfc8bb" stroke-width="0.3"/>`+
@@ -1512,6 +1566,7 @@ function glDraw(){GL.raf=0;if(!GL.r||!GL.scene||!GL.el||!GL.el.isConnected)retur
   const cp=Math.cos(o.p),p=new THREE.Vector3(o.t.x+o.d*cp*Math.sin(o.y),o.t.y+o.d*Math.sin(o.p),o.t.z+o.d*cp*Math.cos(o.y));
   GL.cam.position.copy(p);GL.cam.lookAt(o.t);
   for(const w of GL.walls){const v=p.x-w.px,u=p.z-w.pz;w.g.visible=GL.mode!=='room'||v*w.nx+u*w.nz>-5;}   // dollhouse: hide walls between camera and room
+  if(GL.land){const far=GL.mode==='room'&&o.p>.36;for(const m of GL.land)m.visible=!far;for(const m of GL.stat)m.visible=far;}
   GL.r.render(GL.scene,GL.cam);}
 function glRenderer(){if(GL.r)return GL.r;const r=new THREE.WebGLRenderer({antialias:true,powerPreference:'default'});
   r.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.92;
@@ -1576,7 +1631,7 @@ function floorTex(){if(GL.tex._floor)return GL.tex._floor;const oak=matTex(MATS.
 function bareWallSVG(style){const CE=DIM.ceil,Y=h=>CE-h,o=[],Wl=WALL;
   o.push(`<rect x="0" y="0" width="${Wl}" height="${CE}" fill="#efe9df"/><rect x="0" y="0" width="${Wl}" height="${CE}" fill="url(#wallsh)"/>`);
   o.push(`<rect x="0" y="0" width="${Wl}" height="9" fill="#fbfaf6"/><rect x="0" y="9" width="${Wl}" height="3" fill="#ece6dc"/><rect x="0" y="12" width="${Wl}" height="1.6" fill="#fbfaf6" stroke="#d8d1c5" stroke-width="0.2"/><line x1="0" y1="9" x2="${Wl}" y2="9" stroke="#d3ccbf" stroke-width="0.3"/>`);
-  for(const w of CUR.wins)o.push(windowEl(w.x+w.w/2,w.w,Y,Y(w.top),w.bot));
+  for(const w of CUR.wins){const f=windowEl(w.x+w.w/2,w.w,Y,Y(w.top),w.bot),k=f.indexOf('fill="#f4f1ea"');o.push(f.slice(0,f.lastIndexOf('<rect',k)));}
   for(const d of CUR.doors)o.push(doorEl(d.x,d.w,d.h||210,Y));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Wl} ${CE}">${commonDefs(style)}${o.join('')}</svg>`;}
 function wallSpec(r,i,detail,full){const st=r.style;return withWall(r,i,()=>{
@@ -1599,12 +1654,55 @@ function wallSpec(r,i,detail,full){const st=r.style;return withWall(r,i,()=>{
 // ---------- building one wall ----------
 async function wallTexture(svg,L,CE,pxcm){const w=Math.max(16,Math.min(2048,Math.round(L*pxcm))),h=Math.max(16,Math.min(2048,Math.round(CE*pxcm)));
   const c=await svgCanvas(svg,w,h),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.onUpdate=()=>{c.width=c.height=1;};return t;}
+
+// ---------- windows: frame, sashes, glazing beads, glass, brass handle ----------
+function windowMats(){if(GL.wmats)return GL.wmats;const fr=new THREE.MeshStandardMaterial({color:0xf5f3ee,roughness:.42,envMapIntensity:.5}),
+  gl=new THREE.MeshPhysicalMaterial({color:0xeef5f6,metalness:0,roughness:.03,transparent:true,opacity:.2,envMapIntensity:2.2,specularIntensity:1,ior:1.5,side:THREE.DoubleSide,depthWrite:false}),
+  br=new THREE.MeshStandardMaterial({color:0xc9a75e,metalness:.9,roughness:.28});return GL.wmats={fr,gl,br};}
+async function window3D(G,own,w,T,withView){const M=windowMats(),ww=w.w,hh=w.top-w.bot,fr=5.5,sw=(ww-3*fr)/2,ytr=hh-Math.min(55,hh*.28),zf=-T*.42;
+  const panes=[];for(let i=0;i<2;i++){const gx=fr+i*(sw+fr);panes.push([gx,ytr+fr*.5,sw,hh-fr-(ytr+fr*.5)],[gx,fr,sw,ytr-fr*.5-fr]);}
+  const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(ww,0);sh.lineTo(ww,hh);sh.lineTo(0,hh);sh.lineTo(0,0);for(const p of panes)if(p[2]>1&&p[3]>1)sh.holes.push(rectPath(...p));
+  const fg=extr([sh],6.5,{t:.35,s:.35,n:2});fg.translate(w.x,w.bot,zf-3.25);own.geo.push(fg);const fm=new THREE.Mesh(fg,M.fr);fm.castShadow=fm.receiveShadow=true;G.add(fm);
+  for(const p of panes){if(p[2]<2||p[3]<2)continue;const b=new THREE.Shape();b.moveTo(p[0],p[1]);b.lineTo(p[0]+p[2],p[1]);b.lineTo(p[0]+p[2],p[1]+p[3]);b.lineTo(p[0],p[1]+p[3]);b.lineTo(p[0],p[1]);
+    b.holes.push(rectPath(p[0]+1.3,p[1]+1.3,p[2]-2.6,p[3]-2.6));const bg=extr([b],1.4,{t:.3,s:.3,n:2});bg.translate(w.x,w.bot,zf+3.25);own.geo.push(bg);const bm=new THREE.Mesh(bg,M.fr);bm.receiveShadow=true;G.add(bm);
+    const gg=new THREE.PlaneGeometry(p[2],p[3]);gg.translate(w.x+p[0]+p[2]/2,w.bot+p[1]+p[3]/2,zf);own.geo.push(gg);const gm=new THREE.Mesh(gg,M.gl);gm.renderOrder=2;G.add(gm);}
+  const hg=box(1.4,1.4,2.2,w.x+ww/2-.7,w.bot+ytr*.48,zf+3.2),hb=box(1,9,1.2,w.x+ww/2-.5,w.bot+ytr*.48-6.5,zf+5);own.geo.push(hg,hb);G.add(new THREE.Mesh(hg,M.br),new THREE.Mesh(hb,M.br));
+  {const v=await viewTexture();if(v){const pg=new THREE.PlaneGeometry(ww*1.5,hh*1.25);const uv=pg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,.25+uv.getX(i)*.5,.3+uv.getY(i)*.42);
+      pg.translate(w.x+ww/2,w.bot+hh/2,-T-25);own.geo.push(pg);const m=new THREE.MeshBasicMaterial({map:v,toneMapped:false});own.mat.push(m);const me=new THREE.Mesh(pg,m);if(withView)me.userData.stat=1;G.add(me);}}}
+async function viewTexture(){try{await viewLoad();}catch(e){return null}const c=viewCanvas();if(!c)return null;
+  if(GL.viewTex&&GL.viewKey===VIEW.key)return GL.viewTex;if(GL.viewTex)GL.viewTex.dispose();
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.MirroredRepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;t.anisotropy=8;GL.viewTex=t;GL.viewKey=VIEW.key;return t;}
+// the photo projected back into space: lawn on the ground, trees and houses on a far backdrop -> real parallax through the windows
+async function landscape(G,own,s,wins,T){const tex=await viewTexture();if(!tex)return;
+  const yE=wins.reduce((a,w)=>a+(w.bot+w.top)/2,0)/wins.length,C=new THREE.Vector3(s.L/2,yE,-T-15),Hc=500,Dm=4000,ar=(VIEW.cv?VIEW.cv.width/VIEW.cv.height:.887),dep=await viewDepth();
+  // default panorama: depth map (white = near) gives the distance of every point; own photo: lawn on the ground, the rest on a far backdrop
+  const tv=dep?Math.tan(41*Math.PI/180)/ar:Math.tan(32*Math.PI/180),th=tv*ar,pitch=dep?-.13:0,cp=Math.cos(pitch),spt=Math.sin(pitch);
+  const nu=dep?110:60,nv=dep?64:40,u0=dep?-.35:-.6,u1=dep?1.35:1.6,pos=[],uv=[],idx=[];
+  for(let j=0;j<=nv;j++){const v=j/nv;for(let i=0;i<=nu;i++){const u=u0+(u1-u0)*i/nu,dx=(u-.5)*2*th,dy0=(.5-v)*2*tv;
+      let dy=dy0,dz=1;if(pitch){dy=dy0*cp+spt;dz=cp-dy0*spt;}
+      let t;if(dep){const uu=u<0?-u:u>1?2-u:u,d=dep.at(uu,v);t=1/(1/Dm+Math.pow(d,1.6)*(1/650-1/Dm));t=Math.min(t,dy<0?Hc/-dy*1.02:1e9);}
+      else{t=Dm;if(dy<0)t=Math.min(Dm,Hc/-dy);}
+      pos.push(C.x+dx*t,C.y+dy*t,C.z-dz*t);uv.push(u,1-v);}}
+  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;idx.push(a,c,b,b,c,d);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);own.geo.push(g);
+  const m=new THREE.MeshBasicMaterial({map:tex,toneMapped:false,side:THREE.DoubleSide,color:VIEW.season==='wieczor'?0xb0a8a8:0xf4f4f4});own.mat.push(m);const lm=new THREE.Mesh(g,m);lm.userData.land=1;G.add(lm);
+  const sk=VIEW.sky[VIEW.season]||VIEW.sky.wiosna,cv=document.createElement('canvas');cv.width=4;cv.height=256;const x=cv.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,sk[0]);gr.addColorStop(1,sk[1]);x.fillStyle=gr;x.fillRect(0,0,4,256);
+  const st=new THREE.CanvasTexture(cv);st.colorSpace=THREE.SRGBColorSpace;own.tex.push(st);const sm=new THREE.MeshBasicMaterial({map:st,toneMapped:false});own.mat.push(sm);
+  const sg=new THREE.PlaneGeometry(Dm*6,Dm*1.6);sg.translate(C.x,C.y+Dm*.8*.55,C.z-Dm*1.02);own.geo.push(sg);const sk2=new THREE.Mesh(sg,sm);sk2.userData.land=1;G.add(sk2);}
 async function buildWall(s,st,o){ // returns THREE.Group in wall-local cm: x along the wall (as seen from the room), y up, z into the room
   const G=new THREE.Group(),own=o.own;const add=(g,m,cast=true,recv=true)=>{const me=new THREE.Mesh(g,m);me.castShadow=cast;me.receiveShadow=recv;G.add(me);own.geo.push(g);return me;};
   const tex=await wallTexture(s.svg,s.L,s.CE,o.px);own.tex.push(tex);
   const wm=new THREE.MeshStandardMaterial({map:tex,roughness:.92,envMapIntensity:.35});own.mat.push(wm);
-  const wp=new THREE.PlaneGeometry(s.L,s.CE);wp.translate(s.L/2,s.CE/2,0);add(wp,wm,false,true);
-  if(o.thick){const back=new THREE.MeshStandardMaterial({color:0xe9e3d9,roughness:.95});own.mat.push(back);
+  const wins=o.detail?s.wins.filter(w=>w.w>10&&w.top-w.bot>10):[];
+  if(wins.length){const T=o.T||45,sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(s.L,0);sh.lineTo(s.L,s.CE);sh.lineTo(0,s.CE);sh.lineTo(0,0);
+    for(const w of wins)sh.holes.push(rectPath(w.x,w.bot,w.w,w.top-w.bot));
+    const g=new THREE.ExtrudeGeometry([sh],{depth:T,bevelEnabled:false,curveSegments:1});g.translate(0,0,-T);
+    const p=g.attributes.position,n=g.attributes.normal,uv=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){uv[2*i]=p.getX(i)/s.L;uv[2*i+1]=p.getY(i)/s.CE;}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+    const rv=new THREE.MeshStandardMaterial({color:0xf1ece3,roughness:.9,envMapIntensity:.3});own.mat.push(rv);add(g,[wm,rv],true,true);
+    for(const w of wins)await window3D(G,own,w,T,o.view);
+    if(o.view)await landscape(G,own,s,wins,T);}
+  else{const wp=new THREE.PlaneGeometry(s.L,s.CE);wp.translate(s.L/2,s.CE/2,0);add(wp,wm,false,true);}
+  if(o.thick&&!wins.length){const back=new THREE.MeshStandardMaterial({color:0xe9e3d9,roughness:.95});own.mat.push(back);
     add(box(s.L+o.thick*2,s.CE,o.thick-.3,-o.thick,0,-o.thick),back,true,false);}   // wall body (cut edge visible from above)
   if(!o.detail)return G;
   const F=finish(st.mat),Fe=finish(st.mat,.86),FR=FREZ[st.frez]||null;own.mat.push(F,Fe);
@@ -1672,6 +1770,7 @@ function sockets3(G,own,xa,xb,n,z){if(!n)return;const m=new THREE.MeshStandardMa
   const cx=(xa+xb)/2;for(let i=0;i<n;i++){const dx=(i-(n-1)/2)*9.2,b=box(8.6,8.6,1,cx+dx-4.3,27.4,z),c=new THREE.CylinderGeometry(2.4,2.4,.3,24);c.rotateX(Math.PI/2);c.translate(cx+dx,31.7,z+1.1);own.geo.push(b,c);
     const m1=new THREE.Mesh(b,m);m1.castShadow=true;m1.receiveShadow=true;G.add(m1);G.add(new THREE.Mesh(c,h));}}
 // ---------- wall placement in the room (plan cm: x right, y down -> 3D: x, z) ----------
+function wallT(r,i){const d=+PRJ.building.wallD||45;return Math.max(20,Math.min(80,wallExt(r,i)>1?d:Math.min(d,30)));}
 function wallFrame(r,i){const p=r.pts[i],q=r.pts[(i+1)%r.pts.length],L=Math.hypot(q[0]-p[0],q[1]-p[1])||1,dx=(q[0]-p[0])/L,dz=(q[1]-p[1])/L;
   let nx=-dz,nz=dx;const mx=(p[0]+q[0])/2+nx*2,mz=(p[1]+q[1])/2+nz*2;if(!inPoly(mx,mz,r.pts)){nx=-nx;nz=-nz;}
   // local x must be "to the right" when facing the wall from the room: right = (nz,-nx)
@@ -1702,7 +1801,7 @@ function orbitBind(cv){if(cv._orb)return;cv._orb=1;const ptr=new Map();let pd=0,
 function mount(el){const r=glRenderer();el.innerHTML='';el.appendChild(r.domElement);orbitBind(r.domElement);GL.el=el;
   const fit=()=>{const w=el.clientWidth||800,h=el.clientHeight||500;r.setSize(w,h,false);if(GL.cam){GL.cam.aspect=w/h;GL.cam.updateProjectionMatrix();}glReq();};
   if(GL.ro)GL.ro.disconnect();GL.ro=new ResizeObserver(fit);GL.ro.observe(el);fit();}
-function swapScene(S,cam,orb,mode,own,walls){const old=GL.own,oldS=GL.scene;GL.scene=S;GL.cam=cam;GL.mode=mode;GL.walls=walls||[];GL.own=own;
+function swapScene(S,cam,orb,mode,own,walls){GL.land=[];GL.stat=[];S.traverse(m=>{if(m.userData.land)GL.land.push(m);if(m.userData.stat)GL.stat.push(m);});const old=GL.own,oldS=GL.scene;GL.scene=S;GL.cam=cam;GL.mode=mode;GL.walls=walls||[];GL.own=own;
   if(orb){const keep=GL.orb&&GL.keep===orb.key;GL.orb=keep?Object.assign(orb,{y:GL.orb.y,p:GL.orb.p,d:GL.orb.d,t:GL.orb.t}):orb;GL.keep=orb.key;}
   if(oldS){disposeOwn(old);disposeLights(oldS);}const w=GL.el.clientWidth||800,h=GL.el.clientHeight||500;cam.aspect=w/h;cam.updateProjectionMatrix();glReq();}
 function glMsg(el,t){if(!el.querySelector('canvas'))el.innerHTML=`<p style="padding:24px;margin:0;color:#5b544b">${t}</p>`;}
@@ -1714,11 +1813,11 @@ const ctl={dispose(){GL.tok++;if(GL.scene){disposeOwn(GL.own);disposeLights(GL.s
 async function build3(el,state){const tok=++GL.tok;try{await loadThree();}catch(e){glMsg(el,P.lang==='de'?'3D braucht beim ersten Start Internet.':'Widok 3D przy pierwszym uruchomieniu potrzebuje internetu.');return;}
   if(tok!==GL.tok)return;const KK=AK();if(!KK){el.innerHTML=noCov();return;}
   if(GL.el!==el)mount(el);V3.ctx=ctl;const r=room(),wi=PRJ.act.wi,st=glState(state),own={geo:[],mat:[],tex:[]};
-  const s=wallSpec(r,wi,true,false),G=await buildWall(s,st,{own,detail:true,px:2.2,thick:0});if(tok!==GL.tok){disposeOwn(own);return;}
+  const s=wallSpec(r,wi,true,false),G=await buildWall(s,st,{own,detail:true,px:2.2,thick:0,T:wallT(r,wi),view:true});if(tok!==GL.tok){disposeOwn(own);return;}
   const S=new THREE.Scene();S.background=new THREE.Color(0xe6e1d8);S.environment=GL.env;S.add(G);
   const fl=new THREE.MeshStandardMaterial({map:floorTex(),roughness:.55});own.mat.push(fl);const fg=new THREE.PlaneGeometry(s.L+200,260);fg.rotateX(-Math.PI/2);fg.translate(s.L/2,0,120);own.geo.push(fg);const fm=new THREE.Mesh(fg,fl);fm.receiveShadow=true;S.add(fm);
   const c=s.covers.find(x=>x.k===KK)||s.covers[0],cx=c.x+c.W/2,cy=s.SU*.5;lights(S,cx,s.SU,s.Dp,Math.max(220,c.W*1.8),[-.55,0,1]);
-  const cam=new THREE.PerspectiveCamera(32,1,2,6000),d=Math.max(c.W*1.15,s.SU*2)/(2*Math.tan(16*Math.PI/180))*1.05;
+  const cam=new THREE.PerspectiveCamera(32,1,2,30000),d=Math.max(c.W*1.15,s.SU*2)/(2*Math.tan(16*Math.PI/180))*1.05;
   const orb={key:'c|'+r.id+'|'+wi+'|'+KK,t:new THREE.Vector3(cx,cy,s.Dp*.5),y:-.42,y0:0,p:.2,d,pmin:-.1,pmax:1.35,ylim:1.35,dmin:d*.12,dmax:d*3};GL.orb0=Object.assign({},orb,{t:orb.t.clone()});
   swapScene(S,cam,orb,'cover',own,[]);}
 // room: every wall with its covers, dollhouse
@@ -1727,12 +1826,12 @@ async function buildRoom(el,state){const tok=++GL.tok;try{await loadThree();}cat
   S.background=new THREE.Color(0xe6e1d8);S.environment=GL.env;
   let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of r.pts){x0=Math.min(x0,p[0]);z0=Math.min(z0,p[1]);x1=Math.max(x1,p[0]);z1=Math.max(z1,p[1]);}
   const span=Math.max(x1-x0,z1-z0,r.h),px=Math.min(2.2,2048/Math.max(...r.pts.map((_,i)=>wallLen(r,i)),r.h));
-  for(let i=0;i<r.pts.length;i++){if(wallLen(r,i)<1)continue;const s=wallSpec(r,i,true,false),G=await buildWall(s,st,{own,detail:true,px,thick:14});if(tok!==GL.tok){disposeOwn(own);return;}
+  for(let i=0;i<r.pts.length;i++){if(wallLen(r,i)<1)continue;const s=wallSpec(r,i,true,false),G=await buildWall(s,st,{own,detail:true,px,thick:14,T:wallT(r,i),view:i===PRJ.act.wi});if(tok!==GL.tok){disposeOwn(own);return;}
     const fr=wallFrame(r,i);place(G,fr);S.add(G);walls.push({g:G,nx:fr.nx,nz:fr.nz,px:fr.px,pz:fr.pz});}
   const shp=new THREE.Shape(r.pts.map(p=>new THREE.Vector2(p[0],-p[1]))),fgeo=new THREE.ShapeGeometry(shp);fgeo.rotateX(-Math.PI/2);cmUV(fgeo);own.geo.push(fgeo);
   const fl=new THREE.MeshStandardMaterial({map:floorTex(),roughness:.55});own.mat.push(fl);const fm=new THREE.Mesh(fgeo,fl);fm.receiveShadow=true;S.add(fm);
   const cx=(x0+x1)/2,cz=(z0+z1)/2,fr=wallFrame(r,Math.min(PRJ.act.wi,r.pts.length-1));lights(S,cx,r.h,cz,span*1.2,[fr.nx*.6-fr.nz*.5,0,fr.nz*.6+fr.nx*.5]);
-  const cam=new THREE.PerspectiveCamera(38,1,5,20000),d=span*1.55,y0=Math.atan2(fr.nx,fr.nz);
+  const cam=new THREE.PerspectiveCamera(38,1,5,40000),d=span*1.55,y0=Math.atan2(fr.nx,fr.nz);
   const orb={key:'r|'+r.id,t:new THREE.Vector3(cx,r.h*.42,cz),y:y0+.55,y0,p:.48,d,pmin:.02,pmax:1.52,ylim:null,dmin:span*.25,dmax:span*4};GL.orb0=Object.assign({},orb,{t:orb.t.clone()});
   swapScene(S,cam,orb,'room',own,walls);
   const A=roomArea(r)/1e4,info=el.parentElement&&el.parentElement.querySelector('.r3info');if(info)info.textContent=`${r.name} · ${A.toFixed(1).replace('.',',')} m² · ${(r.h/100).toFixed(2).replace('.',',')} m`;}
@@ -2535,6 +2634,19 @@ if(tabs){tabs.insertAdjacentHTML('beforeend',`<button role="tab" data-p="oferta"
   new MutationObserver(()=>run()).observe(tabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']});
   ['change','click'].forEach(e=>document.addEventListener(e,ev=>{if(!sec.contains(ev.target))run();}));
   $('lang').addEventListener('click',()=>setTimeout(()=>{const t=tabs.querySelector('[data-p=oferta] span');if(t)t.textContent=T('Oferta','Angebot');bind();},0));}
+
+// ---------- view through the windows: season + own photo ----------
+VIEW.onready=()=>IXT.render(false);
+(function(){const host=$('colors');if(!host)return;const box=document.createElement('div');box.id='seasonBox';host.closest('.row').after(box);
+  const ui=()=>{box.innerHTML=`<h3 class="ph">${T('Widok za oknem','Ausblick durchs Fenster')}</h3><div class="seg" id="seasons" role="group">${SEASONS.map(x=>`<button type="button" data-s="${x[0]}" aria-pressed="${VIEW.season===x[0]}">${isDE()?x[2]:x[1]}</button>`).join('')}</div>
+    <div class="row" style="margin-top:8px"><label class="btn sec pjin" style="min-height:42px;padding:8px 14px!important"><span>${T('Własne zdjęcie z okna','Eigenes Foto vom Fenster')}</span><input type="file" id="viewIn" accept="image/*" hidden></label><button class="btn sec" type="button" id="viewRst" style="min-height:42px;padding:8px 14px!important">${T('Zdjęcie domyślne','Standardfoto')}</button></div>`;
+    $('seasons').onclick=e=>{const b=e.target.closest('button');if(!b)return;VIEW.season=b.dataset.s;try{localStorage.setItem('ixSeason',VIEW.season)}catch(_){}
+      $('seasons').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));GL.viewTex&&(GL.viewTex.dispose(),GL.viewTex=null,GL.viewKey='');viewURL();IXT.render(false);};
+    $('viewIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const W=Math.min(1024,im.naturalWidth),c=document.createElement('canvas');c.width=W;c.height=Math.round(W*im.naturalHeight/im.naturalWidth);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);try{localStorage.setItem('ixViewImg',c.toDataURL('image/jpeg',.8));}catch(_){window.IX&&IX.toast(T('Zdjęcie jest za duże','Foto ist zu groß'));return;}
+      VIEW.img=null;VIEW.key='';GL.viewTex&&(GL.viewTex.dispose(),GL.viewTex=null,GL.viewKey='');viewURL();IXT.render(false);};im.src=u;};
+    $('viewRst').onclick=()=>{try{localStorage.removeItem('ixViewImg')}catch(_){}VIEW.img=null;VIEW.key='';GL.viewTex&&(GL.viewTex.dispose(),GL.viewTex=null,GL.viewKey='');viewURL();IXT.render(false);};};
+  ui();$('lang').addEventListener('click',()=>setTimeout(ui,0));})();
 // ---------- offer document ----------
 function offer(q,client,withPrice){const de=isDE(),r=room(),A=IXT.RC(),m=MATS[MAT.cur],today=new Date(),no='IX-'+today.toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Math.floor(Math.random()*900+100));
   let shot='';try{if(GL.r&&GL.scene&&GL.cam){GL.r.render(GL.scene,GL.cam);shot=GL.r.domElement.toDataURL('image/jpeg',.88);}}catch(e){}

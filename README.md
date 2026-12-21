@@ -19,6 +19,9 @@ IX Design System 1.0 (jak IX Wall Studio Pro): neumorfizm, akcent pomarańcz IX,
 - Cofnij / ponów, autozapis także przy zamknięciu aplikacji; po awarii start w widoku 2D.
 - Karta „Oferta”: wycena, lista cięcia MDF i parapetów, płyty do lasera z liczbą arkuszy i czasem cięcia, oferta dla klienta do druku / PDF.
 
+- Okna w 3D: ościeża w grubości muru, ramy, skrzydła, listwy przyszybowe, szkło z odbiciami, mosiężne klamki.
+- Widok za oknem: panorama ogrodu (`widok.jpg`) z mapą głębi (`widok_glebia.png`) – w 3D ogród ma prawdziwą głębię i perspektywa zmienia się przy obracaniu. Pory roku: wiosna, lato, jesień, zima, wieczór. Własne zdjęcie można wgrać w karcie „Wygląd”.
+
 ## Struktura
 - `index.html` – gotowa aplikacja (jeden plik, generowany – nie edytuj ręcznie)
 - `src/` – źródła (`index.html` + moduły JS)

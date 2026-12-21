@@ -106,6 +106,19 @@ if(tabs){tabs.insertAdjacentHTML('beforeend',`<button role="tab" data-p="oferta"
   new MutationObserver(()=>run()).observe(tabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']});
   ['change','click'].forEach(e=>document.addEventListener(e,ev=>{if(!sec.contains(ev.target))run();}));
   $('lang').addEventListener('click',()=>setTimeout(()=>{const t=tabs.querySelector('[data-p=oferta] span');if(t)t.textContent=T('Oferta','Angebot');bind();},0));}
+
+// ---------- view through the windows: season + own photo ----------
+VIEW.onready=()=>IXT.render(false);
+(function(){const host=$('colors');if(!host)return;const box=document.createElement('div');box.id='seasonBox';host.closest('.row').after(box);
+  const ui=()=>{box.innerHTML=`<h3 class="ph">${T('Widok za oknem','Ausblick durchs Fenster')}</h3><div class="seg" id="seasons" role="group">${SEASONS.map(x=>`<button type="button" data-s="${x[0]}" aria-pressed="${VIEW.season===x[0]}">${isDE()?x[2]:x[1]}</button>`).join('')}</div>
+    <div class="row" style="margin-top:8px"><label class="btn sec pjin" style="min-height:42px;padding:8px 14px!important"><span>${T('Własne zdjęcie z okna','Eigenes Foto vom Fenster')}</span><input type="file" id="viewIn" accept="image/*" hidden></label><button class="btn sec" type="button" id="viewRst" style="min-height:42px;padding:8px 14px!important">${T('Zdjęcie domyślne','Standardfoto')}</button></div>`;
+    $('seasons').onclick=e=>{const b=e.target.closest('button');if(!b)return;VIEW.season=b.dataset.s;try{localStorage.setItem('ixSeason',VIEW.season)}catch(_){}
+      $('seasons').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));GL.viewTex&&(GL.viewTex.dispose(),GL.viewTex=null,GL.viewKey='');viewURL();IXT.render(false);};
+    $('viewIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const W=Math.min(1024,im.naturalWidth),c=document.createElement('canvas');c.width=W;c.height=Math.round(W*im.naturalHeight/im.naturalWidth);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);try{localStorage.setItem('ixViewImg',c.toDataURL('image/jpeg',.8));}catch(_){window.IX&&IX.toast(T('Zdjęcie jest za duże','Foto ist zu groß'));return;}
+      VIEW.img=null;VIEW.key='';GL.viewTex&&(GL.viewTex.dispose(),GL.viewTex=null,GL.viewKey='');viewURL();IXT.render(false);};im.src=u;};
+    $('viewRst').onclick=()=>{try{localStorage.removeItem('ixViewImg')}catch(_){}VIEW.img=null;VIEW.key='';GL.viewTex&&(GL.viewTex.dispose(),GL.viewTex=null,GL.viewKey='');viewURL();IXT.render(false);};};
+  ui();$('lang').addEventListener('click',()=>setTimeout(ui,0));})();
 // ---------- offer document ----------
 function offer(q,client,withPrice){const de=isDE(),r=room(),A=IXT.RC(),m=MATS[MAT.cur],today=new Date(),no='IX-'+today.toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Math.floor(Math.random()*900+100));
   let shot='';try{if(GL.r&&GL.scene&&GL.cam){GL.r.render(GL.scene,GL.cam);shot=GL.r.domElement.toDataURL('image/jpeg',.88);}}catch(e){}
