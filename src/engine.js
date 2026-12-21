@@ -19,7 +19,7 @@ function morph(r){ // r in cm, +dilate (thicker bars) / -erode
 function commonDefs(style){
   const r=P.ch/20;
   return `<defs>
-<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe7ea"/><stop offset="1" stop-color="#c7d2d6"/></linearGradient>
+${viewDefs()}
 <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c7350"/><stop offset="1" stop-color="#7d5a3e"/></linearGradient>
 <radialGradient id="wallsh" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".05"/></radialGradient>
 <linearGradient id="und" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d2c6"/><stop offset="1" stop-color="#ece6dc"/></linearGradient>
@@ -84,7 +84,8 @@ function windowEl(cx,w,Y,top,botH){const x=cx-w/2,tw=8,b=Y(botH??SU+4),fr=5.5,sw
   s+=`<rect x="${x-tw-3}" y="${top-tw-7}" width="${w+2*tw+6}" height="5" rx="0.6" fill="#fbfaf6" stroke="#cfc8bb" stroke-width="0.3"/><rect x="${x-tw-1.5}" y="${top-tw-2.6}" width="${w+2*tw+3}" height="2.6" fill="#f3efe8" stroke="#d6cfc3" stroke-width="0.25"/>`;
   s+=`<rect x="${x}" y="${top}" width="${w}" height="${ht}" fill="#f4f1ea"/>`;
   const tr=top+Math.min(55,ht*.28);
-  for(let i=0;i<2;i++){const gx=x+fr+i*(sw+fr);s+=`<rect x="${f2(gx)}" y="${f2(top+fr)}" width="${f2(sw)}" height="${f2(tr-top-fr*1.5)}" fill="url(#glass)" stroke="#cfc8bb" stroke-width="0.3"/><rect x="${f2(gx)}" y="${f2(tr+fr*.5)}" width="${f2(sw)}" height="${f2(b-tr-fr*1.5)}" fill="url(#glass)" stroke="#cfc8bb" stroke-width="0.3"/>`;}
+  for(let i=0;i<2;i++){const gx=x+fr+i*(sw+fr);const pane=(px,py,pw,ph)=>`<rect x="${f2(px)}" y="${f2(py)}" width="${f2(pw)}" height="${f2(ph)}" fill="url(#glass)"/><rect x="${f2(px)}" y="${f2(py)}" width="${f2(pw)}" height="${f2(ph)}" fill="#dfe9ee" opacity=".1"/><rect x="${f2(px)}" y="${f2(py)}" width="${f2(pw)}" height="${f2(ph)}" fill="url(#glsh)"/><rect x="${f2(px)}" y="${f2(py)}" width="${f2(pw)}" height="${f2(ph)}" fill="url(#glref)"/><rect x="${f2(px+.4)}" y="${f2(py+.4)}" width="${f2(pw-.8)}" height="${f2(ph-.8)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".35"/><rect x="${f2(px)}" y="${f2(py)}" width="${f2(pw)}" height="${f2(ph)}" fill="none" stroke="#b9b1a4" stroke-width="0.35"/>`;
+    s+=pane(gx,top+fr,sw,tr-top-fr*1.5)+pane(gx,tr+fr*.5,sw,b-tr-fr*1.5)+(i?'':`<rect x="${f2(gx+sw+fr/2-.5)}" y="${f2((tr+b)/2-4)}" width="1" height="8" rx=".4" fill="#c9b27a" stroke="#8d7a4e" stroke-width=".15"/>`);}
   return s;}
 function lbl(x,y,t,s=4.6,c='#fff8ef'){return `<text x="${x}" y="${y}" font-family="Helvetica, Arial, sans-serif" font-size="${s}" font-weight="600" fill="${c}" text-anchor="middle">${t}</text>`;}
 function doorEl(x,w,h,Y){const t=7;return `<rect x="${f2(x-t)}" y="${Y(h+t)}" width="${f2(w+2*t)}" height="${f2(h+t)}" fill="#fdfcf9" stroke="#d3ccbf" stroke-width="0.3"/><rect x="${f2(x)}" y="${Y(h)}" width="${f2(w)}" height="${f2(h)}" fill="#f6f2ea" stroke="#cfc8bb" stroke-width="0.3"/>`+
