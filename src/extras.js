@@ -130,8 +130,12 @@ VIEW.onready=()=>IXT.render(false);
     let d=r.walls.flatMap(x=>x.items).find(i=>i.t==='door');
     if(d&&!w.items.includes(d)){for(const x of r.walls)x.items=x.items.filter(i=>i!==d);w.items.push(d);}
     if(!d){d={t:'door',id:id('d'),h:Math.min(r.h-20,245)};w.items.push(d);d.x=0;d.w=150;}
-    d.lv=2;if(!(d.w>=130))d.w=150;const room0=L-FW-20;if(!(d.x>=0)||d.x+d.w>room0)d.x=Math.max(10,Math.round((room0-d.w)/2));}
+    d.lv=2;if(!(d.w>=130))d.w=150;d.x=Math.max(10,Math.round(L-FW-45-d.w));}
   if(ch)IXT.changed('all');})();
+// v2: door next to the fireplace (about 45 cm gap), as marked by the client
+(function(){if(PRJ.building._ixfx2)return;PRJ.building._ixfx2=1;const r=PRJ.rooms.find(x=>/^(kuchnia|küche)$/i.test(String(x.name).trim()));if(!r||!r.walls[1])return;
+  const w=r.walls[1],L=wallLen(r,1),f=w.items.find(i=>i.t==='fire'),d=w.items.find(i=>i.t==='door');if(!f||!d)return;
+  d.x=Math.max(10,Math.round(f.x-45-d.w));IXT.changed('all');})();
 // ---------- offer document ----------
 function offer(q,client,withPrice){const de=isDE(),r=room(),A=IXT.RC(),m=MATS[MAT.cur],today=new Date(),no='IX-'+today.toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Math.floor(Math.random()*900+100));
   let shot='';try{if(GL.r&&GL.scene&&GL.cam){GL.r.render(GL.scene,GL.cam);shot=GL.r.domElement.toDataURL('image/jpeg',.88);}}catch(e){}
